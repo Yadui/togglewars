@@ -56,4 +56,6 @@ Track 03 angle: run against self-hosted Flagsmith with the self-hosted MCP conta
 - [ ] Is Stale Flag Detection / Code References available in open-source self-hosted? (ask at the webinar; decides 02 vs 03)
 - [ ] Is a feature-delete or archive endpoint available via the Admin API? It is not in the MCP tool catalogue.
 - [ ] Can code references be read on the free or self-hosted tier?
+- [ ] Pricing (flagsmith.com/pricing, Nov 23): audit logs are a Scale-Up feature, and the free plan has 1 project and 1 member. Check what history data the **free** plan's API exposes, because the fallback staleness heuristic depends on it
+- [ ] Use the Stale tag when it exists and fall back to our own heuristic otherwise. Pitch the project as complementary to the paid tier, never as a free replacement for it (the sponsor is judging)
 - [ ] Code rewrite safety: v1 handles only simple `if/else` and ternary patterns. Anything else gets marked "manual" and is never guessed.
