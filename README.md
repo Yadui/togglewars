@@ -3,7 +3,7 @@
 > Project name, one-line pitch and demo link go here once the idea is locked.
 
 **Event:** Nov 26–29, 2026 · online · teams up to 4
-**Track:** 02 AI Agents & Feature Flags (primary) · 03 Open Source (secondary, pending rules check)
+**Track:** 02 AI Agents & Feature Flags (final call by Nov 25; see docs/PITCH.md)
 
 ## The problem
 _One paragraph. Who hurts, and how do you know?_

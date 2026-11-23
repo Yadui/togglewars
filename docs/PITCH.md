@@ -27,6 +27,14 @@ Flagsmith tells you which flags are dead and where they are in the code. We fini
 - **Runs unattended in CI**: a weekly scheduled job posts the triage report as an issue. Humans approve there.
 - **Works for open-source self-hosted users** _(to verify)_: built-in stale detection is limited to paid plans. Our agent works out staleness from version and audit history, so self-hosted OSS users get it too.
 
+## Positioning
+Flagsmith's own setup prompt already does "set up an experiment from a prompt", so a lot of Track 02 entries will rebuild it. **Everyone builds the setup. We build the teardown.** Round 04 says "ship the winner"; we also remove the losing code and retire the flag.
+
+## Track decision (rules: ONE track per team)
+- **Default: Track 02.** It meets all four of the track's criteria natively.
+- **Switch to Track 03 only if** open-source self-hosted Flagsmith lacks Stale Flag Detection. In that case "bring paid-tier flag cleanup to self-hosters" makes self-hosting the core of the project rather than a deployment detail.
+- Decide by **Nov 25, end of day**. No re-litigating after that.
+
 ## How it fits the tracks
 | Track 02 criterion | Our answer |
 |---|---|
@@ -44,7 +52,8 @@ Track 03 angle: run against self-hosted Flagsmith with the self-hosted MCP conta
 4. **Retire (30s)**: merge, the flag is archived in Flagsmith, done. End on time saved.
 
 ## Risks to kill before Nov 26
-- [ ] Rules: can one project be judged in two tracks? (unverified)
+- [x] Rules: one track only (rule 05). Main coding starts after Nov 26 08:00 IST (rule 04)
+- [ ] Is Stale Flag Detection / Code References available in open-source self-hosted? (ask at the webinar; decides 02 vs 03)
 - [ ] Is a feature-delete or archive endpoint available via the Admin API? It is not in the MCP tool catalogue.
 - [ ] Can code references be read on the free or self-hosted tier?
 - [ ] Code rewrite safety: v1 handles only simple `if/else` and ternary patterns. Anything else gets marked "manual" and is never guessed.

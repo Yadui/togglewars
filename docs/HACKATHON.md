@@ -1,8 +1,20 @@
 # Hackathon brief
 
-## Dates
-- Build window: **Nov 26 – Nov 29, 2026**
-- Today's prep window: Nov 23 – 25 (idea, accounts, scaffold — no submission code should be the bottleneck on day 1)
+## Dates (IST)
+- Webinar with the Flagsmith team: **Nov 23, 8:30 PM** (YouTube live)
+- Hacking starts: **Nov 26, 8:00 AM**
+- Submissions close: **Nov 29, 8:00 PM**. Late entries are not accepted
+
+## Rules that matter
+- One team (1–4), **one project, one track**
+- **Main coding and design start after Nov 26 8:00 AM.** Ideas, notes, research and sketches beforehand are fine
+- Flagsmith must be core. Open-source libraries and APIs are allowed. AI assistants are allowed, but you must be able to explain the code
+- Submission: **public GitHub repo + README (setup steps + how Flagsmith is used) + short demo video**
+
+## Questions for the webinar
+1. Do Stale Flag Detection and Code References work on open-source self-hosted Flagsmith, or are they Enterprise-only?
+2. Is there a Management API endpoint to archive or delete a feature? (It isn't in the MCP tool catalogue)
+3. Does acting on finished experiments (ship the winner + remove the flag) count as strong Experimentation use for Track 02?
 
 ## Tracks
 | Track | Prize | What wins |
