@@ -1,7 +1,8 @@
 import type { Bucket, Verdict } from './triage.js';
-import { blue, bold, dim, green, magenta, red, yellow } from './ui.js';
+import { blue, bold, cyan, dim, green, magenta, red, yellow } from './ui.js';
 
 export const LABEL: Record<Bucket, string> = {
+  'ship-winner': 'SHIP WINNER',
   'ship-and-remove': 'SHIP & REMOVE',
   'remove-dead-branch': 'REMOVE DEAD CODE',
   ghost: 'GHOST',
@@ -9,6 +10,7 @@ export const LABEL: Record<Bucket, string> = {
   keep: 'KEEP',
 };
 const COLOR: Record<Bucket, (s: string) => string> = {
+  'ship-winner': cyan,
   'ship-and-remove': green,
   'remove-dead-branch': red,
   ghost: magenta,
@@ -16,6 +18,7 @@ const COLOR: Record<Bucket, (s: string) => string> = {
   keep: blue,
 };
 const ACTION: Record<Bucket, string> = {
+  'ship-winner': 'Hard-code the winning variant, delete the losers, open a PR, archive after merge',
   'ship-and-remove': 'Hard-code the ON path, open a PR, archive the flag after merge',
   'remove-dead-branch': 'Delete the guarded code, open a PR, archive the flag after merge',
   ghost: 'Bug risk: create the flag in Flagsmith or delete the code',
@@ -26,7 +29,7 @@ const ACTION: Record<Bucket, string> = {
 export function summary(verdicts: Verdict[]): string {
   const n = (b: Bucket) => verdicts.filter((v) => v.bucket === b).length;
   const actionable = verdicts.length - n('keep');
-  return `${verdicts.length} flags scanned · ${actionable} need action · ${n('ship-and-remove') + n('remove-dead-branch')} removable by PR · ${n('ghost')} ghost · ${n('orphan')} orphan`;
+  return `${verdicts.length} flags scanned · ${actionable} need action · ${n('ship-winner') + n('ship-and-remove') + n('remove-dead-branch')} removable by PR · ${n('ghost')} ghost · ${n('orphan')} orphan`;
 }
 
 export function printReport(verdicts: Verdict[]): void {
