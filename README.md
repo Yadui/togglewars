@@ -1,5 +1,7 @@
 # deadflag
 
+[![CI](https://github.com/Yadui/togglewars/actions/workflows/ci.yml/badge.svg)](https://github.com/Yadui/togglewars/actions/workflows/ci.yml)
+
 **Flagsmith tells you which flags are dead. deadflag removes them.**
 
 Feature flags are meant to be temporary, but most of them never get deleted. Flagsmith can tag stale flags (on the Scale-Up and Enterprise plans) and show where they're used (Code References). The cleanup is still manual: open each flag, find the call sites, delete the right branch, open a PR, and remember to delete the flag after merge. Almost nobody does all of that, so flags pile up as dead code.
