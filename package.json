@@ -10,7 +10,8 @@
     "deadflag": "tsx src/cli.ts",
     "seed": "tsx scripts/seed.ts",
     "typecheck": "tsc --noEmit -p .",
-    "test": "node --import tsx --test test/*.test.ts"
+    "test": "node --import tsx --test test/*.test.ts",
+    "reset-demo": "tsx scripts/reset-demo.ts"
   },
   "license": "MIT",
   "dependencies": {

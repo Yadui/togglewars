@@ -262,6 +262,25 @@ export class FlagsmithAdmin {
     });
   }
 
+  unarchiveFeature(featureId: number) {
+    return this.request('PATCH', `/projects/${this.cfg.projectId}/features/${featureId}/`, { is_archived: false });
+  }
+
+  metrics(envKey: string) {
+    return this.paginate<{ id: number; name: string }>(`/environments/${envKey}/experiment-metrics/`);
+  }
+
+  deleteExperiment(envKey: string, id: number) {
+    return this.request('DELETE', `/environments/${envKey}/experiments/${id}/`);
+  }
+
+  completeExperiment(envKey: string, id: number, decision: 'control' | 'variant' | 'disable', variantId?: number) {
+    return this.request('POST', `/environments/${envKey}/experiments/${id}/complete/`, {
+      rollout_decision: decision,
+      ...(variantId ? { rollout_variant: variantId } : {}),
+    });
+  }
+
   /** Reversible: archived flags disappear from the dashboard list but can be restored. */
   archiveFeature(featureId: number) {
     return this.request('PATCH', `/projects/${this.cfg.projectId}/features/${featureId}/`, { is_archived: true });
