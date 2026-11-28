@@ -89,6 +89,10 @@ async function cmdClean() {
     if (!(await approve(`Create a cleanup branch${opts.pr ? ' + PR' : ''} for ${bold(v.flag)}?`))) continue;
 
     const branch = `deadflag/remove-${v.flag}`;
+    if (git(repo, 'branch', '--list', branch)) {
+      console.log(yellow(`   ${branch} already exists from an earlier run: skipping. Delete it to redo: git branch -D ${branch}`));
+      continue;
+    }
     git(repo, 'switch', '-c', branch, base);
     for (const [file, [, after]] of p.changes) writeFileSync(join(root, file), after);
     const errors = [...p.changes.keys()].map((f) => typecheck(root, f)).find((e) => typeof e === 'string');
@@ -128,7 +132,8 @@ async function cmdClean() {
         entry.pr = openPr(repo, branch, base, title, body);
         console.log(green(`   ✓ PR opened: ${entry.pr}`));
       } catch (e) {
-        console.log(yellow(`   Branch committed, PR not opened: ${(e as Error).message}`));
+        console.log(yellow(`   Branch committed, PR not opened: ${(e as Error).message.split('\n').slice(-2).join(' ')}`));
+        console.log(dim(`   Fix git/gh auth, then: git push -u origin ${branch} && gh pr create --fill --head ${branch}`));
       }
     } else console.log(green(`   ✓ committed on ${branch}`));
     git(repo, 'switch', base);
