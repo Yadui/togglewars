@@ -38,7 +38,10 @@ function statementTexts(s: Statement | undefined): string[] {
 function collapseIf(ifs: IfStatement, take: boolean): void {
   const chosen = take ? ifs.getThenStatement() : ifs.getElseStatement();
   if (chosen && Node.isIfStatement(chosen)) {
-    ifs.replaceWithText(chosen.getText()); // else-if chain: the next `if` takes this one's place
+    // else-if chain: the next `if` takes this one's place. ts-morph re-indents continuation lines, so strip ours first.
+    const indent = ifs.getIndentationText();
+    const [first, ...rest] = chosen.getText().split('\n');
+    ifs.replaceWithText([first, ...rest.map((l) => (l.startsWith(indent) ? l.slice(indent.length) : l))].join('\n'));
     return;
   }
   const texts = statementTexts(chosen);
