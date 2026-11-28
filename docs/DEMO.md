@@ -26,13 +26,9 @@ Say: "`--stale-days 0` is only because the demo flags were created today." Then 
 - **KEEP** `maintenance_mode` (permanent kill switch) and `dark_mode` (on in Dev only): "It knows what not to touch."
 
 ## 1:10–1:35 · A human ends the experiment
-- In Flagsmith, open **Checkout button copy**, show the results (chance to win, lift), click **End Experiment** and roll out **complete_purchase**.
-- If the dashboard doesn't let you pick the variant, run this off-camera instead (variant ID from `GET .../experiments/<id>/`):
-  ```bash
-  curl -X POST "https://api.flagsmith.com/api/v1/environments/<PROD_ENV_KEY>/experiments/<EXP_ID>/complete/" \
-    -H "Authorization: Api-Key $FLAGSMITH_API_KEY" -H 'Content-Type: application/json' \
-    -d '{"rollout_decision":"variant","rollout_variant":<COMPLETE_PURCHASE_OPTION_ID>}'
-  ```
+- In Flagsmith (**Production** → Experiments → *Checkout button copy*), show the green **"99% Winner Probability Confirmed"** banner. Point at the interval chart: "Both new copies beat control, but pay_securely's interval starts at 3%, nearly zero. complete_purchase starts at 16.8%. That's the safer bet."
+- Click **End Experiment**. The dialog offers three choices: *Roll out control*, *Roll out a variant*, or *Turn the flag off*. Say: "This is the human decision. deadflag reads exactly this choice, and never second-guesses it."
+- Choose **Roll out a variant → complete_purchase**, then click **Complete experiment**. This can't be undone; `npm run reset-demo` and `npm run simulate` are how you rehearse again.
 
 ## 1:35–2:50 · Clean, with a human approving every change
 ```bash
