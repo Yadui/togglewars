@@ -20,6 +20,9 @@ Usage:
 
 Env: FLAGSMITH_API_KEY (Organisation API key), FLAGSMITH_PROJECT_ID, FLAGSMITH_API_URL (self-hosted only)`;
 
+// `deadflag triage | head` closes the pipe early; that's not an error.
+process.stdout.on('error', (e: NodeJS.ErrnoException) => process.exit(e.code === 'EPIPE' ? 0 : 1));
+
 const { positionals, values: opts } = parseArgs({
   allowPositionals: true,
   options: {
