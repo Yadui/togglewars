@@ -5,14 +5,18 @@ import { Node, Project, SyntaxKind, type CallExpression, type SourceFile } from 
 /** SDK methods that evaluate a flag, across the Flagsmith JS, React and Node SDKs. */
 export const ENABLED_METHODS = new Set(['isFeatureEnabled', 'hasFeature']);
 export const VALUE_METHODS = new Set(['getFeatureValue', 'getValue']);
+/** Returns a Flag (with .value) and records an experiment exposure. */
+export const EXPERIMENT_METHODS = new Set(['getExperimentFlag']);
 
 const CODE_EXT = /\.(c|m)?(t|j)sx?$/;
 const TEXT_EXT = /\.(c|m)?(t|j)sx?$|\.(py|go|java|kt|dart|rb|php|cs|swift|vue|svelte|html|ya?ml|json)$/;
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', '.next', 'coverage', 'vendor']);
 
+export type SdkKind = 'enabled' | 'value' | 'experiment';
+
 export interface SdkRef {
   flag: string;
-  kind: 'enabled' | 'value';
+  kind: SdkKind;
   file: string; // relative to repo root
   line: number;
 }
@@ -36,11 +40,17 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 /** Returns the flag name if this call is a Flagsmith SDK evaluation with a literal flag name. */
-export function sdkCall(call: CallExpression): { flag: string; kind: 'enabled' | 'value' } | undefined {
+export function sdkCall(call: CallExpression): { flag: string; kind: SdkKind } | undefined {
   const callee = call.getExpression();
   if (!Node.isPropertyAccessExpression(callee)) return;
   const method = callee.getName();
-  const kind = ENABLED_METHODS.has(method) ? 'enabled' : VALUE_METHODS.has(method) ? 'value' : undefined;
+  const kind: SdkKind | undefined = ENABLED_METHODS.has(method)
+    ? 'enabled'
+    : VALUE_METHODS.has(method)
+      ? 'value'
+      : EXPERIMENT_METHODS.has(method)
+        ? 'experiment'
+        : undefined;
   const arg = call.getArguments()[0];
   if (!kind || !arg || !Node.isStringLiteral(arg) && !Node.isNoSubstitutionTemplateLiteral(arg)) return;
   return { flag: arg.getLiteralValue(), kind };

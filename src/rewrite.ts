@@ -55,6 +55,19 @@ function collapseIf(ifs: IfStatement, take: boolean): void {
 /** Fold one SDK call into a constant. Returns a reason string if it can't be done safely. */
 function fold(call: CallExpression, v: Verdict): string | undefined {
   const hit = sdkCall(call)!;
+  if (hit.kind === 'experiment') {
+    // (await flagsmith.getExperimentFlag('flag', user)).value  ->  "winning value"
+    let node: Node = call;
+    while (Node.isAwaitExpression(node.getParent()) || Node.isParenthesizedExpression(node.getParent())) node = node.getParent()!;
+    const access = node.getParent();
+    if (!Node.isPropertyAccessExpression(access) || access.getExpression() !== node) {
+      return 'experiment flag object is stored or passed around; only `(await getExperimentFlag(...)).value` is rewritten';
+    }
+    if (access.getName() === 'value' && v.value !== null && v.value !== undefined) access.replaceWithText(literal(v.value));
+    else if (access.getName() === 'enabled') access.replaceWithText(String(Boolean(v.enabled)));
+    else return `reads .${access.getName()} of the experiment flag`;
+    return;
+  }
   if (hit.kind === 'value') {
     if (v.value === null || v.value === undefined) return 'value flag with no value set';
     call.replaceWithText(literal(v.value));
