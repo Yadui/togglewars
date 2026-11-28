@@ -1,5 +1,7 @@
 # Dead Flag Society: pitch (draft)
 
+> Planning notes written on Nov 23, before hacking started (rule 04 allows ideas, notes and research beforehand). The build started Nov 26 and changed in places: it uses the Admin API rather than MCP, adds experiment-aware **SHIP WINNER**, and the track is final: **Track 02**. The README is the source of truth.
+
 ## One line
 Flagsmith tells you which flags are dead and where they are in the code. We finish the job: an agent that turns each dead flag into a reviewed cleanup PR and retires the flag after merge. A human approves every step.
 
