@@ -1,4 +1,4 @@
-import { getFlags } from './flags.js';
+import { flagsmith, getFlags } from './flags.js';
 
 export interface Cart {
   items: { sku: string; price: number; qty: number }[];
@@ -8,7 +8,9 @@ function subtotal(cart: Cart): number {
   return cart.items.reduce((sum, i) => sum + i.price * i.qty, 0);
 }
 
-export async function checkout(cart: Cart) {
+/** Called when the user presses the checkout button. */
+export async function checkout(cart: Cart, userId: string) {
+  flagsmith.trackEvent('purchase', { identifier: userId }); // conversion event for the experiment metric
   const flags = await getFlags();
   const total = subtotal(cart);
   const freeShippingOver = Number(flags.getFeatureValue('free_shipping_threshold'));
