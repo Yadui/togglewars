@@ -7,11 +7,11 @@
     "deadflag": "./bin/deadflag.js"
   },
   "scripts": {
-    "deadflag": "tsx src/cli.ts",
-    "seed": "tsx scripts/seed.ts",
+    "deadflag": "node --no-deprecation --import tsx src/cli.ts",
+    "seed": "node --no-deprecation --import tsx scripts/seed.ts",
     "typecheck": "tsc --noEmit -p .",
     "test": "node --import tsx --test test/*.test.ts",
-    "reset-demo": "tsx scripts/reset-demo.ts"
+    "reset-demo": "node --no-deprecation --import tsx scripts/reset-demo.ts"
   },
   "license": "MIT",
   "dependencies": {

@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "tsx src/server.ts",
+    "start": "node --no-deprecation --import tsx src/server.ts",
     "typecheck": "tsc --noEmit",
-    "simulate": "tsx scripts/simulate-traffic.ts 1500"
+    "simulate": "node --no-deprecation --import tsx scripts/simulate-traffic.ts 1500"
   },
   "dependencies": {
     "@flagsmith/nodejs": "^9.5.0"
