@@ -1,7 +1,8 @@
-import { Flagsmith } from 'flagsmith-nodejs';
+import { Flagsmith } from '@flagsmith/nodejs';
 
-const flagsmith = new Flagsmith({
+export const flagsmith = new Flagsmith({
   environmentKey: process.env.FLAGSMITH_ENVIRONMENT_KEY ?? '',
+  enableEvents: true, // exposures + conversion events for Flagsmith Experimentation
 });
 
 export async function getFlags() {

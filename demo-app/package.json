@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "flagsmith-nodejs": "^6.2.0"
+    "@flagsmith/nodejs": "^9.5.0"
   },
   "devDependencies": {
     "@types/node": "^22.18.0",
