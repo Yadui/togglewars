@@ -17,19 +17,20 @@ Changing the checkout button from **"Buy now"** to clearer copy (**"Complete pur
 
 ## Traffic
 - Environment: Production; 100% of identities enrolled, split about a third each
-- Source: `demo-app/scripts/simulate-traffic.ts`, 900 simulated users. Each one is a real Flagsmith identity that Flagsmith enrols and buckets. Each converts with a probability we set: Buy now 8%, Complete purchase 16%, Pay securely 10%. This follows step 8 of Flagsmith's own coding-agent setup prompt ("send test traffic with a short script that simulates a few hundred users").
+- Source: `demo-app/scripts/simulate-traffic.ts`, simulated users. Each one is a real Flagsmith identity that Flagsmith enrols and buckets. Each converts with a probability we set: Buy now 8%, Complete purchase 16%, Pay securely 10%. This follows step 8 of Flagsmith's own coding-agent setup prompt ("send test traffic with a short script that simulates a few hundred users").
+- Simulated traffic means the numbers change on every run. Flagsmith's results page and `deadflag triage` always show the live figures.
 
-## Results (Flagsmith, as of 2026-11-28 07:11 UTC)
-| Variant | Users | Purchases | Rate | Chance to win | Lift vs control (95% CI) |
-|---|---|---|---|---|---|
-| control: Buy now | 310 | 24 | 7.7% | | |
-| complete_purchase | 262 | 49 | 18.7% | **99.4%** | +142% (+30% to +253%) |
-| pay_securely | 324 | 25 | 7.7% | 49.5% | 0% (−54% to +53%) |
+## Results (Flagsmith, experiment 1559, 1,758 users, 2026-11-28)
+| Variant | Users | Purchases | Rate | Chance to beat control |
+|---|---|---|---|---|
+| control: Buy now | 596 | 47 | 7.9% | |
+| complete_purchase | 603 | 84 | 13.9% | **99.4%** |
+| pay_securely | 559 | 70 | 12.5% | 98.1% |
 
-No sample ratio mismatch warning.
+An earlier run with 896 users gave complete_purchase 99.4% (+142% lift) and pay_securely 49.5%. That run was ended, and `npm run reset-demo` replaced it with this experiment.
 
 ## What the numbers mean
-The engine recovered the effect we planted: "Complete purchase" converts at roughly twice the control rate, and its whole credible interval is above zero. "Pay securely" is indistinguishable from control, because its interval crosses zero. That's expected: we gave it only +2 points over control, and about 300 users per arm is too few to detect that. With real users, this is the point to stop, or to keep running if the decision matters.
+Both new copies beat "Buy now". "Complete purchase" is the strongest, which matches the effect we planted (16% vs 8%). "Pay securely" also clears 95% this time, but it had only about 50% in the smaller first run. A real +2 point effect needs well over 300 users per arm to show up reliably, so with real users you would keep running before trusting it. The lesson the demo teaches matches the one Flagsmith teaches: sample size decides how much you can trust "chance to win".
 
 ## Decision → cleanup
 1. A human ends the experiment in Flagsmith and rolls out `complete_purchase`.
