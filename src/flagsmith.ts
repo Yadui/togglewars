@@ -21,6 +21,41 @@ export interface EnvState {
   lastModified: string | null;
 }
 
+export interface MvOption {
+  id: number;
+  key: string | null;
+  type: string;
+  string_value: string | null;
+  integer_value: number | null;
+  boolean_value: boolean | null;
+}
+
+export interface VariantStat {
+  variant: string; // "control" or the multivariate option key
+  users: number;
+  conversions: number;
+  chanceToWin?: number;
+  lift?: number;
+}
+
+export interface Experiment {
+  id: number;
+  name: string;
+  environment: string;
+  featureId: number;
+  status: 'created' | 'running' | 'paused' | 'completed';
+  rolloutDecision: 'control' | 'variant' | 'disable' | null;
+  rolloutVariant: number | null;
+  endedAt: string | null;
+  metric?: string;
+  /** Per-variant results for the first metric, when Flagsmith has computed them. */
+  results?: VariantStat[];
+}
+
+export function optionValue(o: MvOption): string | number | boolean | null {
+  return o.type === 'int' ? o.integer_value : o.type === 'bool' ? o.boolean_value : o.string_value;
+}
+
 export interface Feature {
   id: number;
   name: string;
@@ -29,7 +64,7 @@ export interface Feature {
   is_archived: boolean;
   created_date: string;
   last_modified_in_any_environment: string | null;
-  multivariate_options: unknown[];
+  multivariate_options: MvOption[];
   states: EnvState[];
 }
 
@@ -112,6 +147,49 @@ export class FlagsmithAdmin {
       }
     }
     return { features: [...byId.values()], environments };
+  }
+
+  /** Experiments in every environment, with Flagsmith's computed results. */
+  async experiments(environments: Environment[]): Promise<Experiment[]> {
+    const out: Experiment[] = [];
+    for (const env of environments) {
+      let rows: any[];
+      try {
+        rows = await this.paginate<any>(`/environments/${env.api_key}/experiments/`);
+      } catch {
+        continue; // Experimentation not available on this instance/plan
+      }
+      for (const r of rows) {
+        const e: Experiment = {
+          id: r.id,
+          name: r.name,
+          environment: env.name,
+          featureId: typeof r.feature === 'object' ? r.feature.id : r.feature,
+          status: r.status,
+          rolloutDecision: r.rollout_decision ?? null,
+          rolloutVariant: r.rollout_variant ?? null,
+          endedAt: r.ended_at ?? null,
+          metric: r.metrics?.[0]?.metric_name,
+        };
+        try {
+          const res: any = await this.request('GET', `/environments/${env.api_key}/experiments/${r.id}/results/`);
+          const m = res?.results?.payload?.metrics?.[0];
+          if (m) {
+            e.results = Object.entries<any>(m.variants).map(([variant, v]) => ({
+              variant: variant || '(unkeyed variant)',
+              users: v.n,
+              conversions: v.sum,
+              chanceToWin: m.inference?.[variant]?.chance_to_win,
+              lift: m.inference?.[variant]?.lift,
+            }));
+          }
+        } catch {
+          /* results not computed yet */
+        }
+        out.push(e);
+      }
+    }
+    return out;
   }
 
   createFeature(name: string, defaultEnabled: boolean, initialValue?: string, description?: string) {
