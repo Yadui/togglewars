@@ -9,7 +9,8 @@
   "scripts": {
     "deadflag": "tsx src/cli.ts",
     "seed": "tsx scripts/seed.ts",
-    "typecheck": "tsc --noEmit -p ."
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node --import tsx --test test/*.test.ts"
   },
   "license": "MIT",
   "dependencies": {
