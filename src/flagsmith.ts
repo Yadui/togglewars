@@ -213,6 +213,47 @@ export class FlagsmithAdmin {
     });
   }
 
+  createMvOption(featureId: number, key: string, value: string) {
+    return this.request<{ id: number }>('POST', `/projects/${this.cfg.projectId}/features/${featureId}/mv-options/`, {
+      type: 'unicode',
+      key,
+      string_value: value,
+      default_percentage_allocation: 0,
+      feature: featureId,
+    });
+  }
+
+  createMetric(envKey: string, name: string, event: string) {
+    return this.request<{ id: number }>('POST', `/environments/${envKey}/experiment-metrics/`, {
+      name,
+      description: `Identities that sent a "${event}" event`,
+      aggregation: 'occurrence',
+      direction: 'up',
+      definition: { version: 1, event },
+    });
+  }
+
+  async startExperiment(
+    envKey: string,
+    e: { featureId: number; name: string; hypothesis: string; metricId: number; control: string; variants: number[] },
+  ) {
+    const share = Math.floor((100 / (e.variants.length + 1)) * 10) / 10;
+    const created = await this.request<{ id: number }>('POST', `/environments/${envKey}/experiments/`, {
+      feature: e.featureId,
+      name: e.name,
+      hypothesis: e.hypothesis,
+      metrics: [{ metric: e.metricId, expected_direction: 'increase' }],
+      experiment_rollout: {
+        enabled: true,
+        rollout_percentage: 100,
+        feature_state_value: { type: 'string', value: e.control },
+        multivariate_feature_state_values: e.variants.map((id) => ({ multivariate_feature_option: id, percentage_allocation: share })),
+      },
+    });
+    await this.request('POST', `/environments/${envKey}/experiments/${created.id}/start/`, {});
+    return created;
+  }
+
   /** Versioning-agnostic update (works on v1 and v2 environments). */
   setEnvironmentDefault(envKey: string, featureId: number, enabled: boolean) {
     const futureBase = this.cfg.apiUrl.replace(/\/api\/v1$/, '/api/__future__');

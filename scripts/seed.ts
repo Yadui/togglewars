@@ -34,3 +34,25 @@ for (const s of SEED) {
   if (s.permanent) await api.tagFeature(id, [permanent.id]);
   console.log(`+ ${s.name}`);
 }
+
+// The A/B test: a multivariate flag with an Experimentation experiment running in Production.
+const AB = 'checkout_button_copy';
+if (existing.has(AB)) {
+  console.log(`= ${AB} (exists)`);
+} else if (!prod) {
+  console.log(`! skipped ${AB}: no Production environment`);
+} else {
+  const { id } = await api.createFeature(AB, true, 'Buy now', 'A/B test: which checkout button copy converts best');
+  const a = await api.createMvOption(id, 'complete_purchase', 'Complete purchase');
+  const b = await api.createMvOption(id, 'pay_securely', 'Pay securely');
+  const metric = await api.createMetric(prod.api_key, 'purchase', 'purchase');
+  await api.startExperiment(prod.api_key, {
+    featureId: id,
+    name: 'Checkout button copy',
+    hypothesis: "Clearer copy ('Complete purchase') increases checkout completion vs 'Buy now'.",
+    metricId: metric.id,
+    control: 'Buy now',
+    variants: [a.id, b.id],
+  });
+  console.log(`+ ${AB} + experiment running in ${prod.name}. Send traffic: (cd demo-app && npm run simulate)`);
+}
