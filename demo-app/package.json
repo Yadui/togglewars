@@ -6,7 +6,7 @@
   "scripts": {
     "start": "tsx src/server.ts",
     "typecheck": "tsc --noEmit",
-    "simulate": "tsx scripts/simulate-traffic.ts 900"
+    "simulate": "tsx scripts/simulate-traffic.ts 1500"
   },
   "dependencies": {
     "@flagsmith/nodejs": "^9.5.0"

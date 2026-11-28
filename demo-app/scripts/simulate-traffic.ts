@@ -6,7 +6,7 @@
 import { checkoutButtonLabel } from '../src/button.js';
 import { flagsmith } from '../src/flags.js';
 
-const USERS = Number(process.argv[2] ?? 600);
+const USERS = Number(process.argv[2] ?? 1500);
 const CONVERSION: Record<string, number> = { 'Buy now': 0.08, 'Complete purchase': 0.16, 'Pay securely': 0.1 };
 const run = `sim${Date.now().toString(36)}`;
 const seen: Record<string, [number, number]> = {};
