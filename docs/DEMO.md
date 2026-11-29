@@ -199,8 +199,8 @@ git pull
 
 ---
 
-## Rehearsal (without burning the experiment)
-Run the same beats, but **skip 1:35–1:50 (don't click End Experiment), and skip the merge and retire (3:15–3:50)**. `checkout_button_copy` then stays **KEEP**, so `clean` asks one question fewer: free_shipping **n**, new_checkout **y**, search **y**, holiday **n**, legacy **n**, orphan **y**. Then reset with the "Before every take" commands.
+## Rehearsal
+Practise with [`REHEARSAL.md`](REHEARSAL.md) first. It's this script with the irreversible steps (ending the experiment, merging, retiring) taken out, and it ends with a full reset.
 
 ## If something goes wrong on camera
 - **"working tree has uncommitted changes"**: `git stash`, then rerun.
