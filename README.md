@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Yadui/togglewars/actions/workflows/ci.yml/badge.svg)](https://github.com/Yadui/togglewars/actions/workflows/ci.yml)
 
-**▶ Demo video:** https://youtu.be/el4Oo_fcxD4
+**▶ Demo video:** https://youtu.be/0ZUiQ5nkkUk
 
 **Flagsmith tells you which flags are dead. deadflag removes them.**
 
