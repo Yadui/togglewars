@@ -20,7 +20,8 @@ Usage:
   deadflag retire <flag> [--repo <dir>] [--delete]
 
 Env: FLAGSMITH_API_KEY (Organisation API key), FLAGSMITH_PROJECT_ID, FLAGSMITH_API_URL (self-hosted only)
---ai: ANTHROPIC_API_KEY, or ANTHROPIC_FOUNDRY_API_KEY + ANTHROPIC_FOUNDRY_RESOURCE; DEADFLAG_AI_MODEL (default claude-sonnet-5-5)`;
+--ai (one of): ANTHROPIC_API_KEY | ANTHROPIC_FOUNDRY_API_KEY + ANTHROPIC_FOUNDRY_RESOURCE | OPENAI_API_KEY (+ OPENAI_BASE_URL)
+      DEADFLAG_AI_MODEL: model or deployment name (Claude default: claude-sonnet-5-5)`;
 
 // `deadflag triage | head` closes the pipe early; that's not an error.
 process.stdout.on('error', (e: NodeJS.ErrnoException) => process.exit(e.code === 'EPIPE' ? 0 : 1));
