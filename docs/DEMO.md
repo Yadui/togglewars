@@ -7,6 +7,7 @@ npm run reset-demo                    # restores archived flags; fresh experimen
 (cd demo-app && npm run simulate)     # only if reset-demo said "new checkout experiment running"
 git switch main && git branch -D $(git branch --list "deadflag/*") 2>/dev/null; git status   # must be clean
 gh auth status                        # needed for --pr
+echo "$OPENAI_BASE_URL $DEADFLAG_AI_MODEL"   # --ai provider loaded (e.g. gpt-6.2-sol on Foundry)
 ```
 Use a terminal with a large font (16–18pt) and a dark theme. Have the Flagsmith dashboard open on the **Dead Flag Society Demo** project, on its **Experiments** tab, in a second window.
 
@@ -32,11 +33,11 @@ Say: "`--stale-days 0` is only because the demo flags were created today." Then 
 
 ## 1:35–2:50 · Clean, with a human approving every change
 ```bash
-./bin/deadflag.js clean --repo demo-app --stale-days 0 --pr
+./bin/deadflag.js clean --repo demo-app --stale-days 0 --pr --ai
 ```
 - `checkout_button_copy`: **SHIP WINNER**. Show the diff (the experiment lookup becomes `"Complete purchase"`), answer **y**, then "typecheck passed" and the PR link.
 - `new_checkout_flow`: the if/else collapses. Answer **y**.
-- `search_autocomplete`: "Needs a human. The flag is stored in a variable, so it refuses to guess."
+- `search_autocomplete`: **the AI moment. Slow down here.** First the codemod refuses: "The flag is stored in a variable, so the rules can't prove which branch runs." Then: "With `--ai`, an LLM proposes a rewrite, but deadflag still decides." When the **AI-PROPOSED** diff appears, say: "deadflag checked the flag is gone from the result; now the typecheck has to pass, and I have to approve it." Answer **y**, then point at `✓ typecheck passed`. The model call takes a little while, so keep talking through it.
 - `legacy_pdf_invoices`: answer **n**. "I'm in control. Nothing happens without a yes."
 - The rest: answer **n**, except the orphan `paypal_express`: answer **y** to archive it.
 - Open the winner PR on GitHub and scroll the body: verdict, chance to win, lift, sample sizes.
