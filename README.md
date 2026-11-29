@@ -2,15 +2,15 @@
 
 [![CI](https://github.com/Yadui/togglewars/actions/workflows/ci.yml/badge.svg)](https://github.com/Yadui/togglewars/actions/workflows/ci.yml)
 
-**▶ Demo video:** https://youtu.be/0ZUiQ5nkkUk
-
 **Flagsmith tells you which flags are dead. deadflag removes them.**
+
+**[▶ 2½-min demo video](https://youtu.be/0ZUiQ5nkkUk)** · **[A PR it opened: ship the experiment winner](https://github.com/Yadui/togglewars/pull/6)** · **[An AI-assisted PR it opened](https://github.com/Yadui/togglewars/pull/8)** · **[Try it in 30 seconds](#try-it-in-30-seconds-no-account-needed)**
+
+> TGGLEWARS: Flagsmith Experimentation Hackathon · **Track 02: AI Agents & Feature Flags** · team Dead Flag Society
 
 Feature flags are meant to be temporary, but most of them never get deleted. Flagsmith can tag stale flags (on the Scale-Up and Enterprise plans) and show where they're used (Code References). The cleanup is still manual: open each flag, find the call sites, delete the right branch, open a PR, and remember to delete the flag after merge. Almost nobody does all of that, so flags pile up as dead code.
 
 Experiments end the same way. Flagsmith's docs say it themselves: after you end an experiment and roll out the winner, *"Once it's permanent, clean up the flag and remove the losing variations."* That step is manual too, and it's the one deadflag automates.
-
-`deadflag` is an agent that does the cleanup, and a human approves every change it makes.
 
 ```
 deadflag triage   →  every flag in your Flagsmith project, sorted into a bucket with evidence
@@ -18,7 +18,62 @@ deadflag clean    →  per flag: show the diff → you approve → typecheck →
 deadflag retire   →  after merge: confirm zero references → you approve → archive in Flagsmith
 ```
 
-> TGGLEWARS: Flagsmith Experimentation Hackathon · **Track 02: AI Agents & Feature Flags** · team Dead Flag Society
+```mermaid
+flowchart LR
+    F[(Flagsmith<br/>flags · tags · overrides<br/>experiments · results)] --> T
+    C[(Your code<br/>every SDK call)] --> T
+    T["<b>triage</b><br/>a verdict + evidence<br/>for every flag"] --> D{"human ends the<br/>experiment in Flagsmith"}
+    D --> P["<b>clean</b> 🙋<br/>diff → yes → typecheck<br/>→ branch → PR"]
+    T --> P
+    P --> M(["you merge"]) --> R["<b>retire</b> 🙋<br/>no references left?<br/>→ yes → archive"]
+    P -. "codemod can't prove it safe" .-> A["<b>--ai</b> proposes<br/>deadflag re-checks"] -.-> P
+```
+
+## Try it in 30 seconds (no account needed)
+
+`--demo` runs on [`examples/demo-flags.json`](examples/demo-flags.json), a snapshot of the real Flagsmith project from the video, so you need no Flagsmith account or keys. Node 22+.
+
+```bash
+git clone https://github.com/Yadui/togglewars && cd togglewars
+npm install && (cd demo-app && npm install)
+./bin/deadflag.js triage --demo examples/demo-flags.json --repo demo-app
+./bin/deadflag.js clean  --demo examples/demo-flags.json --repo demo-app   # answer y/N per flag; writes only local branches
+```
+
+In the snapshot, the checkout experiment is marked completed and change dates are older, so every verdict (SHIP WINNER, SHIP & REMOVE, REMOVE DEAD CODE, GHOST, ORPHAN, KEEP) shows up. In demo mode nothing is written to Flagsmith; archive steps only say what they would do.
+
+## Where it stops for a person
+
+| Step | On its own | Asks a person |
+|---|:---:|:---:|
+| Read Flagsmith (states, tags, overrides, experiments, results) and scan the code | ✅ | |
+| Sort every flag and explain why | ✅ | |
+| Pick the winner of an experiment | | ✅ in Flagsmith's *Complete experiment* dialog. deadflag reads that decision and never picks a winner from statistics |
+| Change code (deterministic or AI-proposed) | | ✅ y/N per flag, after showing the diff |
+| Keep a change | | ✅ only if the project's own typecheck passes (rolled back otherwise) |
+| Merge | | ✅ it's a normal PR a human reviews |
+| Archive the flag in Flagsmith | | ✅ asks again, and refuses while any code still uses the flag |
+
+Without a terminal attached (CI, scripts), it changes nothing and only reports.
+
+## What's different
+
+- **It finishes experiments, not just stale flags.** A human completes the experiment in Flagsmith; deadflag ships that exact variant in code, deletes the losers, and puts the experiment results in the PR.
+- **It finds ghost flags.** A flag the code calls but Flagsmith doesn't have silently evaluates to off, so the feature never shipped. That's a bug, not just debt.
+- **The AI is checked, not trusted.** The codemod (TypeScript compiler API) only rewrites what it can prove; `--ai` handles only what it refuses, and deadflag rejects any proposal that still evaluates the flag, before the typecheck and your yes.
+- **Free plan friendly.** Staleness comes from Flagsmith's `last_modified_in_any_environment`, so you don't need the paid Stale tag.
+
+## For judges: where each criterion lives
+
+| Criterion | Where to look |
+|---|---|
+| Flagsmith API, doing real work | [`src/flagsmith.ts`](src/flagsmith.ts): per-environment state, tags, overrides, experiments, results, rollout decision, archive |
+| Saves real time | One command replaces the manual loop (open flag → find call sites → edit → PR → delete flag) for every flag at once |
+| A human approves changes | [`src/cli.ts`](src/cli.ts) (`approve()` before every write, typecheck gate, refusal to retire while referenced); [`src/ui.ts`](src/ui.ts): no terminal, no changes |
+| Clear output | The triage report, the diffs, and the PR descriptions with Flagsmith evidence ([PR #6](https://github.com/Yadui/togglewars/pull/6), [PR #8](https://github.com/Yadui/togglewars/pull/8)) |
+| AI that stays in bounds | [`src/ai.ts`](src/ai.ts) and [`test/ai.test.ts`](test/ai.test.ts): bad, unsafe, unchanged and failed proposals never become changes |
+| The experiment | [`docs/EXPERIMENT.md`](docs/EXPERIMENT.md): hypothesis, variants, metric, results, decision |
+| Tests and CI | 23 tests in [`test/`](test/) (codemod, triage, AI gates, offline snapshot), run on every push by [CI](.github/workflows/ci.yml) |
 
 ## What it decides
 
@@ -41,7 +96,7 @@ The demo includes a real Flagsmith Experimentation A/B test: `checkout_button_co
 - **When a human ends it in Flagsmith** and picks the winner, triage turns it into `SHIP WINNER`. deadflag never chooses the winner. It reads the **rollout decision** recorded in Flagsmith and maps it to the exact variant, so there is no guessing from statistics.
 - `clean` then rewrites `(await flagsmith.getExperimentFlag('checkout_button_copy', user)).value` to `"Complete purchase"`, and the PR body carries the chance to win, the lift and the sample sizes.
 
-> The demo experiment's traffic is **simulated** (`demo-app/scripts/simulate-traffic.ts`, the approach Flagsmith's own setup prompt suggests): 900 fake users, each a real Flagsmith identity enrolled and bucketed by Flagsmith, converting at rates we chose. The enrolment, exposures, events and statistics are all real Flagsmith Experimentation. Only the users are fake.
+> The demo experiment's traffic is **simulated** (`demo-app/scripts/simulate-traffic.ts`, the approach Flagsmith's own setup prompt suggests): 1,500 simulated users per run, each a real Flagsmith identity enrolled and bucketed by Flagsmith, converting at rates we chose. The enrolment, exposures, events and statistics are all real Flagsmith Experimentation. Only the users are fake.
 
 ## AI where the rules stop (`clean --ai`)
 
@@ -118,7 +173,7 @@ Run it:
 ## Tests and CI
 
 ```bash
-npm test            # codemod, triage and AI-gate rules, including every refuse-to-guess case
+npm test            # 23 tests: codemod, triage, AI gates and the offline snapshot
 npm run typecheck
 ```
 
@@ -134,10 +189,13 @@ src/triage.ts      The bucket rules above
 src/ai.ts          --ai: LLM proposals (Claude or OpenAI-compatible) and the checks they must pass
 src/rewrite.ts     Codemod: collapses if/else and ternaries, inlines values and experiment winners, removes unused lookups
 src/cli.ts         triage / clean / retire, approval prompts, typecheck gate, git + PR
+src/demo.ts        --demo: the same commands offline, from a Flagsmith snapshot
+examples/demo-flags.json   Snapshot of the real demo project for --demo
 demo-app/          A store server with 9 flags (one per triage case) and an A/B test
 demo-app/scripts/simulate-traffic.ts   Simulated users for the demo experiment
 scripts/seed.ts    Creates the demo flags and experiment in Flagsmith
-test/              node:test suites for the codemod and triage
+scripts/reset-demo.ts   Puts the demo project back to its starting state
+test/              node:test suites: codemod, triage, AI gates, offline snapshot
 ```
 
 ## Limits (honest list)
