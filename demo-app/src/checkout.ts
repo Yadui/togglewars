@@ -15,12 +15,6 @@ export async function checkout(cart: Cart, userId: string) {
   const total = subtotal(cart);
   const freeShippingOver = Number(flags.getFeatureValue('free_shipping_threshold'));
   const shipping = total >= freeShippingOver ? 0 : 4.99;
-
-  if (flags.isFeatureEnabled('new_checkout_flow')) {
-    // One-page checkout: address, payment and review on a single step.
-    return { steps: ['details', 'confirm'], total: total + shipping, shipping };
-  } else {
-    // Legacy four-step checkout.
-    return { steps: ['cart', 'address', 'payment', 'review'], total: total + shipping, shipping };
-  }
+  // One-page checkout: address, payment and review on a single step.
+  return { steps: ['details', 'confirm'], total: total + shipping, shipping };
 }
