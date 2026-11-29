@@ -70,7 +70,7 @@ Each beat says which **OBS scene** to be on, what to **show**, and what to **say
 - Point at the summary line: *10 flags scanned · 7 need action*.
 
 **Say this:**
-> "deadflag reads every flag's live state in every environment from the Flagsmith API, and scans the code for every place each flag is used. `--stale-days 0` is only because these flags were created today; the default is 30 days."
+> "deadflag reads every flag's live state in every environment from the Flagsmith API, and scans the code for every place each flag is used. `--stale-days 0` is only because these flags were created today; the default is 30 days. Everything here comes from Flagsmith's API: each flag's state in every environment, its tags, its overrides, when it last changed, and the experiment results."
 
 ## 0:45–1:00 · The ghost flag (slow down here)
 **Scene:** Terminal
