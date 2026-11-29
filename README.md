@@ -41,10 +41,23 @@ The demo includes a real Flagsmith Experimentation A/B test: `checkout_button_co
 
 > The demo experiment's traffic is **simulated** (`demo-app/scripts/simulate-traffic.ts`, the approach Flagsmith's own setup prompt suggests): 900 fake users, each a real Flagsmith identity enrolled and bucketed by Flagsmith, converting at rates we chose. The enrolment, exposures, events and statistics are all real Flagsmith Experimentation. Only the users are fake.
 
+## AI where the rules stop (`clean --ai`)
+
+The codemod only rewrites what it can prove safe. Anything else, such as a flag stored in a variable, it hands to a human. With `--ai`, an LLM proposes a rewrite for exactly those cases, and **deadflag still decides**:
+
+1. The model gets one file plus Flagsmith's verdict (the constant the flag now serves), and returns a structured answer: `safe`, `reason`, `new_content`.
+2. deadflag re-parses the result. **If the flag is still evaluated anywhere, the proposal is rejected.** A "not safe" answer, an unchanged file or an API error also changes nothing.
+3. The diff is labelled **AI-PROPOSED**, the project's own **typecheck** must pass, and **a human approves** it. The same gates apply to every change.
+4. The commit and PR record that it was AI-assisted, which model proposed it, and its stated reason.
+
+Rules handle what's provably safe; AI only handles what the rules refuse; nothing ships without the checks and a yes.
+
+Providers (set one in `.env`): an **OpenAI-compatible endpoint**, such as a Microsoft Foundry / Azure OpenAI deployment (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, `DEADFLAG_AI_MODEL`), the **Claude API** (`ANTHROPIC_API_KEY`), or **Claude on Microsoft Foundry** (`ANTHROPIC_FOUNDRY_API_KEY`, `ANTHROPIC_FOUNDRY_RESOURCE`). The demo used `gpt-6.2-sol` on Microsoft Foundry.
+
 ## Safety: why you can point this at a real codebase
 
 - **A human approves every write.** It asks once per flag before creating a branch, and again before archiving in Flagsmith. Without a terminal attached (in CI, or when piped), it changes nothing.
-- **All or nothing per flag.** If any call site is something the codemod doesn't understand (for example, the flag stored in a variable), the whole flag is marked *needs a human* and no files are touched.
+- **All or nothing per flag.** If any call site is something the codemod doesn't understand (for example, the flag stored in a variable), the whole flag is marked *needs a human* and no files are touched, unless `--ai` proposes a rewrite that passes every gate.
 - **Typecheck gate.** After rewriting, it runs the target project's own `tsc`. If that fails, it rolls back and commits nothing.
 - **Retire only when the code is gone.** `retire` refuses while any file still references the flag. Archiving is reversible; `--delete` is opt-in.
 - Staleness comes from Flagsmith's `last_modified_in_any_environment`, so it works on the **free plan** and on self-hosted, without the paid Stale tag.
@@ -94,7 +107,7 @@ Run it:
 
 ```bash
 ./bin/deadflag.js triage --repo demo-app --stale-days 0 --out report.md
-./bin/deadflag.js clean  --repo demo-app --stale-days 0 --pr
+./bin/deadflag.js clean  --repo demo-app --stale-days 0 --pr        # add --ai to let an LLM handle what the codemod refuses
 ./bin/deadflag.js retire holiday_banner_2025 --repo demo-app
 ```
 
@@ -103,7 +116,7 @@ Run it:
 ## Tests and CI
 
 ```bash
-npm test            # codemod + triage rules, including every refuse-to-guess case
+npm test            # codemod, triage and AI-gate rules, including every refuse-to-guess case
 npm run typecheck
 ```
 
@@ -116,6 +129,7 @@ npm run typecheck
 src/flagsmith.ts   Admin API client (Cloud or self-hosted via FLAGSMITH_API_URL)
 src/scan.ts        Finds SDK calls (TypeScript compiler API via ts-morph) and text mentions
 src/triage.ts      The bucket rules above
+src/ai.ts          --ai: LLM proposals (Claude or OpenAI-compatible) and the checks they must pass
 src/rewrite.ts     Codemod: collapses if/else and ternaries, inlines values and experiment winners, removes unused lookups
 src/cli.ts         triage / clean / retire, approval prompts, typecheck gate, git + PR
 demo-app/          A store server with 9 flags (one per triage case) and an A/B test
@@ -126,7 +140,7 @@ test/              node:test suites for the codemod and triage
 
 ## Limits (honest list)
 
-- The codemod handles TypeScript/JavaScript `if/else`, else-if chains, ternaries and `!flag` conditions. Anything else is marked for a human.
+- The codemod handles TypeScript/JavaScript `if/else`, else-if chains, ternaries and `!flag` conditions. Anything else is marked for a human, or for `--ai`. The AI path is checked, but its output is only as good as the model, so review AI-PROPOSED diffs carefully.
 - It scans one repo per run.
 - SHIP WINNER needs an experiment that was ended in Flagsmith with a rollout decision. deadflag will not pick a winner from statistics alone.
 - `getExperimentFlag` is rewritten only in the `(await getExperimentFlag(...)).value` form. A flag object stored in a variable is marked for a human.
