@@ -99,7 +99,7 @@ async function cmdClean() {
       console.log(yellow('   Needs a human: the codemod will not guess here:'));
       for (const m of p.manual) console.log(yellow(`     ${m}`));
       if (!ai) {
-        console.log(dim('   (run with --ai to let Claude propose a rewrite for review)'));
+        console.log(dim('   (run with --ai to let an LLM propose a rewrite for review)'));
         continue;
       }
       console.log(cyan(`   Asking ${ai.label} for a proposal...`));
