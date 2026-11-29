@@ -99,6 +99,10 @@ The demo includes a real Flagsmith Experimentation A/B test: `checkout_button_co
 - **When a human ends it in Flagsmith** and picks the winner, triage turns it into `SHIP WINNER`. deadflag never chooses the winner. It reads the **rollout decision** recorded in Flagsmith and maps it to the exact variant, so there is no guessing from statistics.
 - `clean` then rewrites `(await flagsmith.getExperimentFlag('checkout_button_copy', user)).value` to `"Complete purchase"`, and the PR body carries the chance to win, the lift and the sample sizes.
 
+![The demo experiment in Flagsmith: 99% winner probability](docs/img/flagsmith-experiment-results.webp)
+
+Full write-up with the analysis and the decision dialog: [`docs/EXPERIMENT.md`](docs/EXPERIMENT.md).
+
 > The demo experiment's traffic is **simulated** (`demo-app/scripts/simulate-traffic.ts`, the approach Flagsmith's own setup prompt suggests): 1,500 simulated users per run, each a real Flagsmith identity enrolled and bucketed by Flagsmith, converting at rates we chose. The enrolment, exposures, events and statistics are all real Flagsmith Experimentation. Only the users are fake.
 
 ## AI where the rules stop (`clean --ai`)

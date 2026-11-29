@@ -32,6 +32,20 @@ An earlier run with 896 users gave complete_purchase 99.4% (+142% lift) and pay_
 ## What the numbers mean
 Both new copies beat "Buy now". "Complete purchase" is the strongest, which matches the effect we planted (16% vs 8%). "Pay securely" also clears 95% this time, but it had only about 50% in the smaller first run. A real +2 point effect needs well over 300 users per arm to show up reliably, so with real users you would keep running before trusting it. The lesson the demo teaches matches the one Flagsmith teaches: sample size decides how much you can trust "chance to win".
 
+## In Flagsmith
+
+The results page: Flagsmith's Bayesian engine calls complete_purchase the winner with 99% probability.
+
+![Experiment results in Flagsmith](img/flagsmith-experiment-results.webp)
+
+The analysis: both new copies beat control, but pay_securely's 95% interval starts at +3%, almost zero, while complete_purchase's starts at +16.8%.
+
+![Per-variant analysis with credible intervals](img/flagsmith-experiment-analysis.webp)
+
+The human decision: *Complete experiment → Roll out a variant → complete_purchase*. deadflag reads exactly this choice.
+
+![The Complete experiment dialog](img/flagsmith-complete-experiment.webp)
+
 ## Decision → cleanup
 1. A human ends the experiment in Flagsmith and rolls out `complete_purchase`.
 2. `deadflag triage` reports **SHIP WINNER** `checkout_button_copy` with these results as evidence.
