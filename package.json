@@ -15,9 +15,12 @@
   },
   "license": "MIT",
   "dependencies": {
+    "@anthropic-ai/foundry-sdk": "^1.1.1",
+    "@anthropic-ai/sdk": "^1.14.0",
     "diff": "^8.0.2",
     "ts-morph": "^27.0.2",
-    "tsx": "^4.20.6"
+    "tsx": "^4.20.6",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/node": "^22.18.0",
