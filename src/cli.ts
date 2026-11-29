@@ -3,6 +3,7 @@ import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { aiPlan, loadAi, type Ai } from './ai.js';
+import { DemoSource, type Source } from './demo.js';
 import { fail, loadConfig } from './config.js';
 import { FlagsmithAdmin } from './flagsmith.js';
 import { git, gitRoot, isClean, openPr, typecheck } from './git.js';
@@ -15,10 +16,11 @@ import { approve, bold, cyan, dim, green, magenta, printDiff, red, yellow } from
 const HELP = `deadflag: Flagsmith finds dead flags, deadflag removes them.
 
 Usage:
-  deadflag triage [--repo <dir>] [--stale-days 30] [--out report.md] [--json]
+  deadflag triage [--demo <snapshot.json>] [--repo <dir>] [--stale-days 30] [--out report.md] [--json]
   deadflag clean  [--repo <dir>] [--stale-days 30] [--pr] [--base <branch>] [--ai]
   deadflag retire <flag> [--repo <dir>] [--delete]
 
+--demo examples/demo-flags.json: offline, no Flagsmith account needed (a snapshot of the real demo project)
 Env: FLAGSMITH_API_KEY (Organisation API key), FLAGSMITH_PROJECT_ID, FLAGSMITH_API_URL (self-hosted only)
 --ai (one of): ANTHROPIC_API_KEY | ANTHROPIC_FOUNDRY_API_KEY + ANTHROPIC_FOUNDRY_RESOURCE | OPENAI_API_KEY (+ OPENAI_BASE_URL)
       DEADFLAG_AI_MODEL: model or deployment name (Claude default: claude-sonnet-5-5)`;
@@ -35,6 +37,7 @@ const { positionals, values: opts } = parseArgs({
     json: { type: 'boolean', default: false },
     pr: { type: 'boolean', default: false },
     ai: { type: 'boolean', default: false },
+    demo: { type: 'string' },
     base: { type: 'string' },
     delete: { type: 'boolean', default: false },
     help: { type: 'boolean', short: 'h', default: false },
@@ -48,7 +51,7 @@ if (opts.help || !command) {
 }
 
 const root = resolve(opts.repo!);
-const api = new FlagsmithAdmin(loadConfig());
+const api: Source = opts.demo ? new DemoSource(resolve(opts.demo)) : new FlagsmithAdmin(loadConfig());
 
 async function analyze() {
   const [{ features, environments }, tags, project] = await Promise.all([api.features(), api.tags(), api.project()]);
