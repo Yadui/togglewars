@@ -51,7 +51,7 @@ if (opts.help || !command) {
 }
 
 const root = resolve(opts.repo!);
-const api: Source = opts.demo ? new DemoSource(resolve(opts.demo)) : new FlagsmithAdmin(loadConfig());
+const api: Source = opts.demo ? new DemoSource(opts.demo) : new FlagsmithAdmin(loadConfig());
 
 async function analyze() {
   const [{ features, environments }, tags, project] = await Promise.all([api.features(), api.tags(), api.project()]);
