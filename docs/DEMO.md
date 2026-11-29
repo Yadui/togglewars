@@ -38,7 +38,7 @@ echo "$DEADFLAG_AI_MODEL $OPENAI_BASE_URL"  # --ai provider loaded (gpt-6.2-sol 
 - Say: "I'm <your name>. This is deadflag, for Track 02, AI Agents and Feature Flags."
 - **Tab 1** (Features): "Ten flags. Which ones can I delete? Flagsmith can tag stale flags on paid plans, but removing one is a manual chore: find every call site, delete the right branch, open a PR, then delete the flag. Almost nobody does it, so dead flags pile up."
 - **Tab 2** (Experiments): "And when an experiment ends, Flagsmith's own docs say *clean up the flag and remove the losing variations.* By hand, again."
-- Say line 1.
+- Say: **"Flagsmith finds dead flags. deadflag removes them."**
 
 ## 0:30–1:15 · Triage
 ```bash
@@ -54,7 +54,7 @@ echo "$DEADFLAG_AI_MODEL $OPENAI_BASE_URL"  # --ai provider loaded (gpt-6.2-sol 
 - **Tab 2.** Show the green **"99% Winner Probability Confirmed"** banner, then the interval chart: "Both new copies beat control. pay_securely's interval starts at 3%, nearly zero. complete_purchase starts at 16.8%, so that's the safer bet."
 - Click **End Experiment**. "Three choices: roll out control, roll out a variant, or turn the flag off. This is the human decision."
 - Choose **Roll out a variant → complete_purchase** → **Complete experiment**.
-- Say line 2.
+- Say: **"The decision is made by a human, in Flagsmith. deadflag reads it and finishes the job in code."**
 
 ## 1:45–3:15 · Clean, with a human approving every change
 ```bash
@@ -76,7 +76,7 @@ It scrolls the triage report first (checkout_button_copy is now **SHIP WINNER**)
 1. The codemod refuses: "The flag is stored in a variable, so the rules can't prove which branch runs. It won't guess."
 2. *"Asking gpt-6.2-sol via Microsoft Foundry…"* **The model takes a while. Talk through the pause:** "With `--ai`, an LLM proposes a rewrite, but deadflag still decides. It re-checks the result, and if the flag is still evaluated anywhere, the proposal is rejected."
 3. When **AI-PROPOSED** appears: "The flag is gone from the result. Now the typecheck has to pass, and I have to approve it." Answer **y**, then point at `✓ typecheck passed`.
-4. Say line 3.
+4. Say: **"Rules handle what's provably safe. AI only handles what the rules refuse. Nothing ships without the checks and my yes."**
 
 Then **tab 3** (GitHub): open the **"Ship experiment winner complete_purchase"** PR and scroll the body: verdict, chance to win, lift, users per variant. Briefly open the `search_autocomplete` PR to show the **AI-assisted** note.
 
@@ -88,7 +88,7 @@ git pull
 ```
 - "It checks no code references the flag any more, then asks." Answer **y**.
 - **Tab 1** (Features, refresh): the flag is gone.
-- Close: "Flagsmith runs the experiment and finds the dead flags. deadflag finishes the job: the winner shipped, the losing code deleted, the flag retired, with a human approving every step. Works on the free plan, cloud or self-hosted." Then line 1 once more.
+- Close: "Flagsmith runs the experiment and finds the dead flags. deadflag finishes the job: the winner shipped, the losing code deleted, the flag retired, with a human approving every step. Works on the free plan, cloud or self-hosted." Then end on: **"Flagsmith finds dead flags. deadflag removes them."**
 
 ---
 
