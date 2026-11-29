@@ -1,0 +1,343 @@
+{
+  "_about": "Offline snapshot of the real \"Dead Flag Society Demo\" Flagsmith project (taken 2026-11-29). For the offline demo, change dates are set to 2026-09-01 and the checkout experiment is marked completed with complete_purchase rolled out, so every triage path runs without a Flagsmith account.",
+  "project": {
+    "id": 56900,
+    "name": "Dead Flag Society Demo"
+  },
+  "environments": [
+    {
+      "id": 121731,
+      "name": "Development",
+      "api_key": "demo"
+    },
+    {
+      "id": 121732,
+      "name": "Production",
+      "api_key": "demo"
+    }
+  ],
+  "tags": [
+    {
+      "id": 35691,
+      "label": "permanent",
+      "color": "#3d4db6",
+      "description": null,
+      "project": 56900,
+      "uuid": "2645fef0-28a2-46f0-bc9b-fcf3b68c9d4e",
+      "is_permanent": true,
+      "is_system_tag": false,
+      "type": "NONE"
+    }
+  ],
+  "features": [
+    {
+      "id": 307866,
+      "name": "new_checkout_flow",
+      "type": "STANDARD",
+      "tags": [],
+      "is_archived": false,
+      "created_date": "2026-09-01T10:00:00+00:00",
+      "last_modified_in_any_environment": "2026-09-01T10:00:00+00:00",
+      "multivariate_options": [],
+      "states": [
+        {
+          "environment": "Development",
+          "enabled": true,
+          "value": null,
+          "segmentOverrides": 0,
+          "identityOverrides": 0,
+          "lastModified": "2026-09-01T10:00:00+00:00"
+        },
+        {
+          "environment": "Production",
+          "enabled": true,
+          "value": null,
+          "segmentOverrides": 0,
+          "identityOverrides": 0,
+          "lastModified": "2026-09-01T10:00:00+00:00"
+        }
+      ]
+    },
+    {
+      "id": 307867,
+      "name": "free_shipping_threshold",
+      "type": "STANDARD",
+      "tags": [],
+      "is_archived": false,
+      "created_date": "2026-09-01T10:00:00+00:00",
+      "last_modified_in_any_environment": "2026-09-01T10:00:00+00:00",
+      "multivariate_options": [],
+      "states": [
+        {
+          "environment": "Development",
+          "enabled": true,
+          "value": 50,
+          "segmentOverrides": 0,
+          "identityOverrides": 0,
+          "lastModified": "2026-09-01T10:00:00+00:00"
+        },
+        {
+          "environment": "Production",
+          "enabled": true,
+          "value": 50,
+          "segmentOverrides": 0,
+          "identityOverrides": 0,
+          "lastModified": "2026-09-01T10:00:00+00:00"
+        }
+      ]
+    },
+    {
+      "id": 307868,
+      "name": "holiday_banner_2025",
+      "type": "STANDARD",
+      "tags": [],
+      "is_archived": false,
+      "created_date": "2026-09-01T10:00:00+00:00",
+      "last_modified_in_any_environment": "2026-09-01T10:00:00+00:00",
+      "multivariate_options": [],
+      "states": [
+        {
+          "environment": "Development",
+          "enabled": false,
+          "value": null,
+          "segmentOverrides": 0,
+          "identityOverrides": 0,
+          "lastModified": "2026-09-01T10:00:00+00:00"
+        },
+        {
+          "environment": "Production",
+          "enabled": false,
+          "value": null,
+          "segmentOverrides": 0,
+          "identityOverrides": 0,
+          "lastModified": "2026-09-01T10:00:00+00:00"
+        }
+      ]
+    },
+    {
+      "id": 307869,
+      "name": "legacy_pdf_invoices",
+      "type": "STANDARD",
+      "tags": [],
+      "is_archived": false,
+      "created_date": "2026-09-01T10:00:00+00:00",
+      "last_modified_in_any_environment": "2026-09-01T10:00:00+00:00",
+      "multivariate_options": [],
+      "states": [
+        {
+          "environment": "Development",
+          "enabled": false,
+          "value": null,
+          "segmentOverrides": 0,
+          "identityOverrides": 0,
+          "lastModified": "2026-09-01T10:00:00+00:00"
+        },
+        {
+          "environment": "Production",
+          "enabled": false,
+          "value": null,
+          "segmentOverrides": 0,
+          "identityOverrides": 0,
+          "lastModified": "2026-09-01T10:00:00+00:00"
+        }
+      ]
+    },
+    {
+      "id": 307870,
+      "name": "dark_mode",
+      "type": "STANDARD",
+      "tags": [],
+      "is_archived": false,
+      "created_date": "2026-09-01T10:00:00+00:00",
+      "last_modified_in_any_environment": "2026-09-01T10:00:00+00:00",
+      "multivariate_options": [],
+      "states": [
+        {
+          "environment": "Development",
+          "enabled": true,
+          "value": null,
+          "segmentOverrides": 0,
+          "identityOverrides": 0,
+          "lastModified": "2026-09-01T10:00:00+00:00"
+        },
+        {
+          "environment": "Production",
+          "enabled": false,
+          "value": null,
+          "segmentOverrides": 0,
+          "identityOverrides": 0,
+          "lastModified": "2026-09-01T10:00:00+00:00"
+        }
+      ]
+    },
+    {
+      "id": 307871,
+      "name": "maintenance_mode",
+      "type": "STANDARD",
+      "tags": [
+        35691
+      ],
+      "is_archived": false,
+      "created_date": "2026-09-01T10:00:00+00:00",
+      "last_modified_in_any_environment": "2026-09-01T10:00:00+00:00",
+      "multivariate_options": [],
+      "states": [
+        {
+          "environment": "Development",
+          "enabled": false,
+          "value": null,
+          "segmentOverrides": 0,
+          "identityOverrides": 0,
+          "lastModified": "2026-09-01T10:00:00+00:00"
+        },
+        {
+          "environment": "Production",
+          "enabled": false,
+          "value": null,
+          "segmentOverrides": 0,
+          "identityOverrides": 0,
+          "lastModified": "2026-09-01T10:00:00+00:00"
+        }
+      ]
+    },
+    {
+      "id": 307872,
+      "name": "search_autocomplete",
+      "type": "STANDARD",
+      "tags": [],
+      "is_archived": false,
+      "created_date": "2026-09-01T10:00:00+00:00",
+      "last_modified_in_any_environment": "2026-09-01T10:00:00+00:00",
+      "multivariate_options": [],
+      "states": [
+        {
+          "environment": "Development",
+          "enabled": true,
+          "value": null,
+          "segmentOverrides": 0,
+          "identityOverrides": 0,
+          "lastModified": "2026-09-01T10:00:00+00:00"
+        },
+        {
+          "environment": "Production",
+          "enabled": true,
+          "value": null,
+          "segmentOverrides": 0,
+          "identityOverrides": 0,
+          "lastModified": "2026-09-01T10:00:00+00:00"
+        }
+      ]
+    },
+    {
+      "id": 307873,
+      "name": "paypal_express",
+      "type": "STANDARD",
+      "tags": [],
+      "is_archived": false,
+      "created_date": "2026-09-01T10:00:00+00:00",
+      "last_modified_in_any_environment": "2026-09-01T10:00:00+00:00",
+      "multivariate_options": [],
+      "states": [
+        {
+          "environment": "Development",
+          "enabled": false,
+          "value": null,
+          "segmentOverrides": 0,
+          "identityOverrides": 0,
+          "lastModified": "2026-09-01T10:00:00+00:00"
+        },
+        {
+          "environment": "Production",
+          "enabled": false,
+          "value": null,
+          "segmentOverrides": 0,
+          "identityOverrides": 0,
+          "lastModified": "2026-09-01T10:00:00+00:00"
+        }
+      ]
+    },
+    {
+      "id": 307876,
+      "name": "checkout_button_copy",
+      "type": "MULTIVARIATE",
+      "tags": [],
+      "is_archived": false,
+      "created_date": "2026-09-01T10:00:00+00:00",
+      "last_modified_in_any_environment": "2026-09-01T10:00:00+00:00",
+      "multivariate_options": [
+        {
+          "id": 38468,
+          "uuid": "ecfe4748-f9fb-4cd1-bddc-45735e2df11f",
+          "type": "unicode",
+          "integer_value": null,
+          "string_value": "Pay securely",
+          "boolean_value": null,
+          "default_percentage_allocation": 0,
+          "key": "pay_securely"
+        },
+        {
+          "id": 38467,
+          "uuid": "9f11597a-efd0-49ac-a396-f710c3dd3138",
+          "type": "unicode",
+          "integer_value": null,
+          "string_value": "Complete purchase",
+          "boolean_value": null,
+          "default_percentage_allocation": 0,
+          "key": "complete_purchase"
+        }
+      ],
+      "states": [
+        {
+          "environment": "Development",
+          "enabled": true,
+          "value": "Buy now",
+          "segmentOverrides": 0,
+          "identityOverrides": 0,
+          "lastModified": "2026-09-01T10:00:00+00:00"
+        },
+        {
+          "environment": "Production",
+          "enabled": true,
+          "value": "Buy now",
+          "segmentOverrides": 1,
+          "identityOverrides": 0,
+          "lastModified": "2026-09-01T10:00:00+00:00"
+        }
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": 2970,
+      "name": "Checkout button copy",
+      "environment": "Production",
+      "featureId": 307876,
+      "status": "completed",
+      "rolloutDecision": "variant",
+      "rolloutVariant": 38467,
+      "endedAt": "2026-11-28T12:00:00Z",
+      "metric": "purchase",
+      "results": [
+        {
+          "variant": "control",
+          "users": 487,
+          "conversions": 40
+        },
+        {
+          "variant": "pay_securely",
+          "users": 484,
+          "conversions": 60,
+          "chanceToWin": 0.9590393433349257,
+          "lift": 0.5092975206611572
+        },
+        {
+          "variant": "complete_purchase",
+          "users": 529,
+          "conversions": 86,
+          "chanceToWin": 0.9968715758913514,
+          "lift": 0.9793005671077505
+        }
+      ]
+    }
+  ]
+}
