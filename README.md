@@ -18,6 +18,9 @@ deadflag clean    →  per flag: show the diff → you approve → typecheck →
 deadflag retire   →  after merge: confirm zero references → you approve → archive in Flagsmith
 ```
 
+![Every verdict deadflag gives on the demo project](docs/img/triage.png)
+<sub>Every verdict from the offline demo, rendered from `deadflag triage --demo examples/demo-flags.json --repo demo-app --json`.</sub>
+
 ```mermaid
 flowchart LR
     F[(Flagsmith<br/>flags · tags · overrides<br/>experiments · results)] --> T
