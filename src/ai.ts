@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import Anthropic from '@anthropic-ai/sdk';
 import { AnthropicFoundry } from '@anthropic-ai/foundry-sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
+import OpenAI from 'openai';
+import { zodTextFormat } from 'openai/helpers/zod';
 import { Project } from 'ts-morph';
 import { z } from 'zod/v4';
 import type { Plan } from './rewrite.js';
@@ -41,43 +43,68 @@ function describe(v: Verdict): string {
   return `Flagsmith reports that the flag "${v.flag}" is now ${v.enabled ? 'ON' : 'OFF'} in every environment${value}.`;
 }
 
-/** Real client: Claude on Microsoft Foundry if configured, otherwise the Claude API. */
+function userPrompt(file: string, content: string, v: Verdict, notes: string[]): string {
+  return [
+    describe(v),
+    `The automatic rewriter refused these call sites:\n${notes.map((n) => `- ${n}`).join('\n')}`,
+    `File: ${file}\n\n${content}`,
+  ].join('\n\n');
+}
+
+const MISSING =
+  '--ai needs model credentials, one of: ANTHROPIC_API_KEY (Claude API); ANTHROPIC_FOUNDRY_API_KEY + ANTHROPIC_FOUNDRY_RESOURCE (Claude on Microsoft Foundry); ' +
+  'OPENAI_API_KEY + DEADFLAG_AI_MODEL, with OPENAI_BASE_URL for Azure/Foundry OpenAI deployments.';
+
+/**
+ * Picks the provider from the environment, in this order:
+ * Claude on Microsoft Foundry, the Claude API, then any OpenAI Responses API endpoint (OpenAI, or an Azure/Foundry deployment).
+ */
 export function loadAi(): Ai | { error: string } {
-  const foundry = process.env.ANTHROPIC_FOUNDRY_API_KEY && (process.env.ANTHROPIC_FOUNDRY_RESOURCE || process.env.ANTHROPIC_FOUNDRY_BASE_URL);
-  if (!foundry && !process.env.ANTHROPIC_API_KEY) {
+  const env = process.env;
+  const claudeFoundry = env.ANTHROPIC_FOUNDRY_API_KEY && (env.ANTHROPIC_FOUNDRY_RESOURCE || env.ANTHROPIC_FOUNDRY_BASE_URL);
+  if (claudeFoundry || env.ANTHROPIC_API_KEY) {
+    // On Foundry this is the deployment name; on the Claude API, the model ID.
+    const model = env.DEADFLAG_AI_MODEL || 'claude-sonnet-5-5';
+    // Both clients expose the same Messages API; Foundry's type just omits batches.
+    const messages = (claudeFoundry ? new AnthropicFoundry().messages : new Anthropic().messages) as Anthropic['messages'];
     return {
-      error:
-        '--ai needs Claude credentials: ANTHROPIC_API_KEY, or ANTHROPIC_FOUNDRY_API_KEY + ANTHROPIC_FOUNDRY_RESOURCE (Microsoft Foundry).',
+      label: `${model}${claudeFoundry ? ' via Microsoft Foundry' : ''}`,
+      async propose(file, content, v, notes) {
+        const response = await messages.parse({
+          model,
+          max_tokens: 16000,
+          system: SYSTEM,
+          output_config: { format: zodOutputFormat(Proposal), effort: 'medium' },
+          messages: [{ role: 'user', content: userPrompt(file, content, v, notes) }],
+        });
+        if (response.stop_reason === 'refusal') return { safe: false, reason: 'the model declined the request', new_content: content };
+        if (response.stop_reason === 'max_tokens') return { safe: false, reason: 'the answer was cut off', new_content: content };
+        return response.parsed_output ?? { safe: false, reason: 'the model returned no valid answer', new_content: content };
+      },
     };
   }
-  // On Foundry this is the deployment name; on the Claude API, the model ID.
-  const model = process.env.DEADFLAG_AI_MODEL || 'claude-sonnet-5-5';
-  // Both clients expose the same Messages API; Foundry's type just omits batches.
-  const messages = (foundry ? new AnthropicFoundry().messages : new Anthropic().messages) as Anthropic['messages'];
-  return {
-    label: `${model}${foundry ? ' via Microsoft Foundry' : ''}`,
-    async propose(file, content, v, notes) {
-      const response = await messages.parse({
-        model,
-        max_tokens: 16000,
-        system: SYSTEM,
-        output_config: { format: zodOutputFormat(Proposal), effort: 'medium' },
-        messages: [
-          {
-            role: 'user',
-            content: [
-              describe(v),
-              `The automatic rewriter refused these call sites:\n${notes.map((n) => `- ${n}`).join('\n')}`,
-              `File: ${file}\n\n${content}`,
-            ].join('\n\n'),
-          },
-        ],
-      });
-      if (response.stop_reason === 'refusal') return { safe: false, reason: 'the model declined the request', new_content: content };
-      if (response.stop_reason === 'max_tokens') return { safe: false, reason: 'the answer was cut off', new_content: content };
-      return response.parsed_output ?? { safe: false, reason: 'the model returned no valid answer', new_content: content };
-    },
-  };
+  if (env.OPENAI_API_KEY) {
+    // For Azure/Foundry, OPENAI_BASE_URL is https://<resource>.services.ai.azure.com/openai/v1 and the model is the deployment name.
+    const model = env.DEADFLAG_AI_MODEL;
+    if (!model) return { error: 'DEADFLAG_AI_MODEL must name the model or deployment to use with OPENAI_API_KEY.' };
+    const client = new OpenAI(); // reads OPENAI_API_KEY and OPENAI_BASE_URL
+    const host = env.OPENAI_BASE_URL ? new URL(env.OPENAI_BASE_URL).hostname : 'api.openai.com';
+    return {
+      label: `${model}${host.endsWith('.azure.com') ? ' via Microsoft Foundry' : ''}`,
+      async propose(file, content, v, notes) {
+        const response = await client.responses.parse({
+          model,
+          instructions: SYSTEM,
+          input: userPrompt(file, content, v, notes),
+          max_output_tokens: 16000,
+          text: { format: zodTextFormat(Proposal, 'proposal') },
+        });
+        if (response.status === 'incomplete') return { safe: false, reason: 'the answer was cut off', new_content: content };
+        return response.output_parsed ?? { safe: false, reason: 'the model returned no valid answer (or declined)', new_content: content };
+      },
+    };
+  }
+  return { error: MISSING };
 }
 
 /** deadflag's own check on a proposal: the flag must be gone, and something must have changed. */
